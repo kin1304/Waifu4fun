@@ -1,0 +1,7 @@
+{
+  "provider": "ollama_local",
+  "base_url": "http://localhost:11434",
+  "api_key": "",
+  "model": "qwen3:8b",
+  "character_image": "C:/Users/phdat/Desktop/gura.png"
+}
