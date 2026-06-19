@@ -33,7 +33,7 @@ class WaifuWindow(QWidget):
         self._jump_index = 0
         self._jump_origin = QPoint()
 
-        self.memory = CharacterMemory(config.db_path)
+        self.memory = CharacterMemory(config.memory_log_path)
         self.ai_service = AIService(config)
 
         self._wander_timer = QTimer(self)

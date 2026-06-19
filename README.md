@@ -15,36 +15,29 @@ MVP khung cho trợ lý desktop Yuki.
 - `ollama_cloud`: dùng `https://ollama.com/api`, cần API key/Bearer token.
 - `openai`: dùng endpoint OpenAI, cần API key.
 
-## SQLite
+## Memory Log
 
-Yuki đã có sẵn lớp kết nối SQLite ở `app/database/sqlite.py`. Mặc định app dùng file `data/yuki.db` để lưu bộ nhớ của nhân vật.
+Yuki lưu bộ nhớ nhân vật bằng file log ở `data/yuki_memory.log`. Mỗi lần nhớ một thông tin mới, app sẽ append một dòng vào file này.
 
 Kết nối trực tiếp:
 
 ```python
-from app.database.sqlite import SQLiteDatabase
-
-db = SQLiteDatabase("data/yuki.db")
-db.initialize()
-
-db.execute(
-	"INSERT INTO profile_facts(category, value) VALUES (?, ?)",
-	("name", "Phat"),
-)
-
-rows = db.fetchall("SELECT category, value FROM profile_facts")
-for row in rows:
-	print(row["category"], row["value"])
-```
-
-Nếu bạn muốn dùng ở mức cao hơn, lớp `CharacterMemory` trong `app/ai/memory.py` đã bọc sẵn phần này:
-
-```python
 from app.ai.memory import CharacterMemory
 
-memory = CharacterMemory("data/yuki.db")
+memory = CharacterMemory("data/yuki_memory.log")
 memory.remember_fact("name", "Phat")
 print(memory.profile_summary())
+```
+
+Nếu muốn ghi tay theo kiểu file log:
+
+```python
+from pathlib import Path
+
+log_path = Path("data/yuki_memory.log")
+log_path.parent.mkdir(parents=True, exist_ok=True)
+with log_path.open("a", encoding="utf-8") as file_handle:
+	file_handle.write("2026-06-19T00:00:00Z\tname\tPhat\n")
 ```
 
 ## Chạy thử
@@ -63,7 +56,7 @@ YUKI_BASE_URL=http://localhost:11434
 YUKI_MODEL=qwen3:8b
 YUKI_CHARACTER_IMAGE=assets/yuki.png
 YUKI_AUTO_WANDER=1
-YUKI_DB_PATH=data/yuki.db
+YUKI_MEMORY_LOG_PATH=data/yuki_memory.log
 ```
 
 Nếu dùng Ollama Cloud hoặc OpenAI, set thêm `YUKI_API_KEY`.
