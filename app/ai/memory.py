@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import os
 
 from app.database.sqlite import SQLiteDatabase
 
@@ -13,7 +14,9 @@ class ProfileFact:
 
 
 class CharacterMemory:
-    def __init__(self, db_path: str | Path = "data/yuki.db") -> None:
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        if db_path is None:
+            db_path = os.environ.get("YUKI_DB_PATH", "data/yuki.db")
         self.db = SQLiteDatabase(db_path)
         self.db.initialize()
 

@@ -15,6 +15,38 @@ MVP khung cho trợ lý desktop Yuki.
 - `ollama_cloud`: dùng `https://ollama.com/api`, cần API key/Bearer token.
 - `openai`: dùng endpoint OpenAI, cần API key.
 
+## SQLite
+
+Yuki đã có sẵn lớp kết nối SQLite ở `app/database/sqlite.py`. Mặc định app dùng file `data/yuki.db` để lưu bộ nhớ của nhân vật.
+
+Kết nối trực tiếp:
+
+```python
+from app.database.sqlite import SQLiteDatabase
+
+db = SQLiteDatabase("data/yuki.db")
+db.initialize()
+
+db.execute(
+	"INSERT INTO profile_facts(category, value) VALUES (?, ?)",
+	("name", "Phat"),
+)
+
+rows = db.fetchall("SELECT category, value FROM profile_facts")
+for row in rows:
+	print(row["category"], row["value"])
+```
+
+Nếu bạn muốn dùng ở mức cao hơn, lớp `CharacterMemory` trong `app/ai/memory.py` đã bọc sẵn phần này:
+
+```python
+from app.ai.memory import CharacterMemory
+
+memory = CharacterMemory("data/yuki.db")
+memory.remember_fact("name", "Phat")
+print(memory.profile_summary())
+```
+
 ## Chạy thử
 
 ```bash
@@ -25,13 +57,13 @@ python main.py
 Yuki đọc cấu hình từ file `.env` ở thư mục gốc project. Bạn chỉ cần tạo file này trước khi chạy app.
 
 Ví dụ:
-YUKI_AUTO_WANDER=1
-
 ```env
 YUKI_PROVIDER=ollama_local
 YUKI_BASE_URL=http://localhost:11434
 YUKI_MODEL=qwen3:8b
 YUKI_CHARACTER_IMAGE=assets/yuki.png
+YUKI_AUTO_WANDER=1
+YUKI_DB_PATH=data/yuki.db
 ```
 
 Nếu dùng Ollama Cloud hoặc OpenAI, set thêm `YUKI_API_KEY`.

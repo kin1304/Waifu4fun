@@ -19,6 +19,7 @@ class AppConfig:
     model: str = "qwen3:8b"
     character_image: str = ""
     auto_wander: bool = True
+    db_path: str = "data/yuki.db"
 
 
 def load_env_file() -> None:
@@ -74,6 +75,7 @@ def load_config() -> AppConfig:
         model=_read_env("YUKI_MODEL", default="qwen3:8b"),
         character_image=_read_env("YUKI_CHARACTER_IMAGE"),
         auto_wander=auto_wander,
+        db_path=_read_env("YUKI_DB_PATH", default="data/yuki.db"),
     )
 
 
